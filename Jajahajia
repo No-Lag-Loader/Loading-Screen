@@ -1,0 +1,187 @@
+-- Place this LocalScript in StarterGui
+
+local TweenService = game:GetService("TweenService")
+local player = game.Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Function to create and run the loading GUI
+local function showLoadingScreen()
+	local loadingGui = Instance.new("ScreenGui")
+	loadingGui.Name = "CustomLoadingScreen"
+	loadingGui.DisplayOrder = 999999999
+	loadingGui.IgnoreGuiInset = true
+	loadingGui.ResetOnSpawn = false
+	loadingGui.Parent = playerGui
+
+	local loadingFrame = Instance.new("Frame")
+	loadingFrame.Size = UDim2.new(1, 0, 1, 0)
+	loadingFrame.Position = UDim2.new(0, 0, 0, 0)
+	loadingFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+	loadingFrame.BorderSizePixel = 0
+	loadingFrame.Parent = loadingGui
+
+	local scamText = Instance.new("TextLabel")
+	scamText.Size = UDim2.new(1, 0, 0, 50)
+	scamText.Position = UDim2.new(0, 0, 0.4, -60)
+	scamText.BackgroundTransparency = 1
+	scamText.Text = "Loading Trade Scam Gui"
+	scamText.TextColor3 = Color3.new(1, 0, 0)
+	scamText.TextScaled = true
+	scamText.Font = Enum.Font.GothamBold
+	scamText.Parent = loadingFrame
+
+	local loadingText = Instance.new("TextLabel")
+	loadingText.Size = UDim2.new(1, 0, 0, 50)
+	loadingText.Position = UDim2.new(0, 0, 0.45, -25)
+	loadingText.BackgroundTransparency = 1
+	loadingText.Text = "Loading"
+	loadingText.TextColor3 = Color3.new(1, 1, 1)
+	loadingText.TextScaled = true
+	loadingText.Font = Enum.Font.Gotham
+	loadingText.Parent = loadingFrame
+
+	local gradient = Instance.new("UIGradient")
+	gradient.Color = ColorSequence.new{
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 255, 255)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 128, 255))
+	}
+	gradient.Parent = loadingText
+
+	local progressBarBg = Instance.new("Frame")
+	progressBarBg.Size = UDim2.new(0.6, 0, 0, 25)
+	progressBarBg.Position = UDim2.new(0.2, 0, 0.55, 0)
+	progressBarBg.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+	progressBarBg.BorderSizePixel = 0
+	progressBarBg.ClipsDescendants = true
+	progressBarBg.Parent = loadingFrame
+
+	local progressFill = Instance.new("Frame")
+	progressFill.Size = UDim2.new(0, 0, 1, 0)
+	progressFill.Position = UDim2.new(0, 0, 0, 0)
+	progressFill.BackgroundColor3 = Color3.fromRGB(0, 200, 255)
+	progressFill.BorderSizePixel = 0
+	progressFill.Parent = progressBarBg
+
+	local creditsText = Instance.new("TextLabel")
+	creditsText.Size = UDim2.new(2, 0, 0, 30)
+	creditsText.Position = UDim2.new(-1, 0, 0.95, 0)
+	creditsText.BackgroundTransparency = 1
+	creditsText.Text = "Credits: J U P I T E R TikTok"
+	creditsText.TextColor3 = Color3.fromRGB(180, 180, 180)
+	creditsText.TextScaled = true
+	creditsText.Font = Enum.Font.GothamSemibold
+	creditsText.TextXAlignment = Enum.TextXAlignment.Left
+	creditsText.Parent = loadingFrame
+
+	-- Animations
+	task.spawn(function()
+		while loadingGui.Parent do
+			TweenService:Create(scamText, TweenInfo.new(1), {TextTransparency = 0.5}):Play()
+			task.wait(1)
+			TweenService:Create(scamText, TweenInfo.new(1), {TextTransparency = 0}):Play()
+			task.wait(1)
+		end
+	end)
+
+	task.spawn(function()
+		local base = "Loading"
+		local dots = {".", "..", "...", ""}
+		while loadingGui.Parent do
+			for _, d in ipairs(dots) do
+				loadingText.Text = base .. d
+				task.wait(0.5)
+			end
+		end
+	end)
+
+	task.spawn(function()
+		while loadingGui.Parent do
+			creditsText.Position = UDim2.new(-1, 0, 0.95, 0)
+			TweenService:Create(creditsText, TweenInfo.new(10, Enum.EasingStyle.Linear), {Position = UDim2.new(1, 0, 0.95, 0)}):Play()
+			task.wait(10)
+		end
+	end)
+
+	-- Progress bar logic
+	local totalTime = 300
+	local stepTime = 0.1
+	local steps = totalTime / stepTime
+
+	for i = 1, steps do
+		if not loadingGui.Parent then return end -- Stop early if destroyed
+		local progress = i / steps
+		progressFill.Size = UDim2.new(progress, 0, 1, 0)
+		task.wait(stepTime)
+	end
+
+	-- Wait extra 5 seconds
+	task.wait(5)
+
+	-- Fade out
+	for i = 1, 50 do
+		local t = i / 50
+		loadingFrame.BackgroundTransparency = t
+		loadingText.TextTransparency = t
+		scamText.TextTransparency = t
+		creditsText.TextTransparency = t
+		progressBarBg.BackgroundTransparency = t
+		progressFill.BackgroundTransparency = t
+		task.wait(0.02)
+	end
+
+	loadingGui:Destroy()
+
+	-- Show "Trade Scam Gui Failed" screen with Retry
+	local failGui = Instance.new("ScreenGui")
+	failGui.Name = "ScamFailedGui"
+	failGui.DisplayOrder = 999999999
+	failGui.IgnoreGuiInset = true
+	failGui.ResetOnSpawn = false
+	failGui.Parent = playerGui
+
+	local failFrame = Instance.new("Frame")
+	failFrame.Size = UDim2.new(1, 0, 1, 0)
+	failFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+	failFrame.BackgroundTransparency = 0.5
+	failFrame.BorderSizePixel = 0
+	failFrame.Parent = failGui
+
+	local failText = Instance.new("TextLabel")
+	failText.Size = UDim2.new(1, 0, 0, 100)
+	failText.Position = UDim2.new(0, 0, 0.4, 0)
+	failText.BackgroundTransparency = 1
+	failText.Text = "Trade Scam Gui Failed"
+	failText.TextColor3 = Color3.fromRGB(255, 50, 50)
+	failText.TextScaled = true
+	failText.Font = Enum.Font.GothamBlack
+	failText.Parent = failFrame
+
+	local retryButton = Instance.new("TextButton")
+	retryButton.Size = UDim2.new(0, 200, 0, 50)
+	retryButton.Position = UDim2.new(0.5, -100, 0.6, 0)
+	retryButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+	retryButton.Text = "Retry"
+	retryButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+	retryButton.TextScaled = true
+	retryButton.Font = Enum.Font.GothamBold
+	retryButton.Parent = failFrame
+
+	-- Retry button functionality
+	retryButton.MouseButton1Click:Connect(function()
+		failGui:Destroy()
+		showLoadingScreen()
+	end)
+
+	-- Flash fail text
+	task.spawn(function()
+		while failGui.Parent do
+			TweenService:Create(failText, TweenInfo.new(0.5), {TextTransparency = 0.4}):Play()
+			task.wait(0.5)
+			TweenService:Create(failText, TweenInfo.new(0.5), {TextTransparency = 0}):Play()
+			task.wait(0.5)
+		end
+	end)
+end
+
+-- Start the first loading sequence
+showLoadingScreen()
